@@ -7,7 +7,8 @@
   site/images/thumbs/<name>.jpg    — миниатюра 480x270
   tools/images.json                — размеры и рассчитанные haov/vaov
 
-Запуск:  python tools/convert.py
+Запуск:  python tools/convert.py            — все панорамы
+         python tools/convert.py 12-2ndfloor-1 — только указанные
 Нужно:   pip install pillow pillow-heif
 """
 import io
@@ -65,14 +66,23 @@ def calc_haov(w: int, h: int) -> float:
 def main():
     OUT_PANO.mkdir(parents=True, exist_ok=True)
     OUT_THUMB.mkdir(parents=True, exist_ok=True)
-    files = sorted(p for p in SRC.iterdir()
-                   if p.suffix.lower() in (".heic", ".heif", ".jpg", ".jpeg", ".png"))
-    if not files:
+    all_files = sorted(p for p in SRC.iterdir()
+                       if p.suffix.lower() in (".heic", ".heif", ".jpg", ".jpeg", ".png"))
+    if not all_files:
         sys.exit(f"Нет файлов в {SRC}")
+    # Пересъёмка: файл «<имя>NEW.HEIC» заменяет «<имя>.HEIC» (оригинал не трогаем).
+    chosen = {}
+    for p in all_files:
+        stem = p.stem
+        is_new = stem.upper().endswith("NEW")
+        name = (stem[:-3] if is_new else stem).rstrip(" _-").lower()
+        if is_new or name not in chosen:
+            chosen[name] = p
+    only = set(a.lower() for a in sys.argv[1:])  # python tools/convert.py 12-2ndfloor-1 ...
+    files = [(n, p) for n, p in sorted(chosen.items()) if not only or n in only]
 
-    manifest = {}
-    for p in files:
-        name = p.stem.lower()
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
+    for name, p in files:
         print(f"→ {p.name}")
         im = ImageOps.exif_transpose(Image.open(p))
         im = to_srgb(im)

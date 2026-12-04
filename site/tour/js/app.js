@@ -266,7 +266,8 @@
     var s = sceneById(id);
     var i = sceneIndex(id);
     var total = state.cfg.scenes.length;
-    $('#sceneTitle').textContent = s ? tx(s.title) : '';
+    // hideTitle: true в tour-config.json — не показывать название локации на экране (в списке оно остаётся)
+    $('#sceneTitle').textContent = s && !s.hideTitle ? tx(s.title) : '';
     $('#counter').textContent = t('counter', { n: i + 1, total: total });
     $('#prevBtn').disabled = i <= 0;
     $('#nextBtn').disabled = i >= total - 1;

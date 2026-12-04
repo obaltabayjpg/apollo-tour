@@ -27,9 +27,9 @@ CROPS = [
     ("zone-tubes",      "08-bigdryballpool",   0.60,  0.50, 0.85, 4 / 3),
     ("zone-town",       "07-detskaya",         0.80,  0.50, 0.95, 4 / 3),
     ("zone-carousel",   "09-karusel",          0.56,  0.52, 0.85, 4 / 3),
-    ("zone-arcade",     "13-2ndfloor-2",       0.25,  0.45, 0.75, 4 / 3),
-    ("zone-shooting",   "13-2ndfloor-2",       0.84,  0.50, 0.90, 4 / 3),
-    ("zone-vr",         "15-2ndfloor-4",       0.25,  0.60, 0.75, 4 / 3),
+    ("zone-arcade",     "13-2ndfloor-2",       0.28,  0.52, 0.62, 4 / 3),
+    ("zone-shooting",   "15-2ndfloor-4",       0.88,  0.45, 0.52, 4 / 3),
+    ("zone-vr",         "15-2ndfloor-4",       0.20,  0.66, 0.72, 4 / 3),
     ("zone-parents",    "10-parentschillzone", 0.80,  0.58, 0.75, 4 / 3),
     # VIP-комнаты
     ("vip-small",       "16-vip1small",        0.47,  0.52, 0.92, 3 / 2),
