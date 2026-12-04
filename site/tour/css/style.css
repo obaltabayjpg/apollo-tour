@@ -36,7 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overflow: clip; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -56,7 +56,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 h1, h2, h3 { margin: 0; }
 .muted { color: var(--muted); }
 
-.app { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+.app { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--bg); }
 .pano { position: absolute; inset: 0; }
 
 /* ---------- Кнопки ---------- */

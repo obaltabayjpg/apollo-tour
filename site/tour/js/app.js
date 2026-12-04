@@ -10,6 +10,26 @@
   var EDIT = params.has('edit');
   var EMBED = params.has('embed') && !EDIT; // встраивание в главную страницу (iframe)
   if (EMBED) document.documentElement.classList.add('is-embed');
+  // На телефонах фокус не переводим программно: iOS прокручивает страницу к элементу,
+  // а во встроенном туре — и сайт снаружи.
+  var TOUCH = window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches;
+  function safeFocus(node) {
+    if (!node) return;
+    try { node.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    resetScroll();
+  }
+  // Тур никогда не должен прокручиваться целиком: если что-то сдвинуло страницу — возвращаем.
+  function resetScroll() {
+    var app = document.querySelector('.app');
+    if (app && (app.scrollTop || app.scrollLeft)) { app.scrollTop = 0; app.scrollLeft = 0; }
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    var se = document.scrollingElement;
+    if (se && se.scrollTop) se.scrollTop = 0;
+  }
+  window.addEventListener('scroll', resetScroll, { passive: true });
+  document.addEventListener('scroll', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('app')) resetScroll();
+  }, { passive: true, capture: true });
 
   var state = {
     cfg: null,
@@ -378,11 +398,14 @@
     if (withScrim) $('#scrim').hidden = false;
     if (panel.id === 'drawer') {
       $('#listBtn').setAttribute('aria-expanded', 'true');
+      // Прокручиваем только сам список. scrollIntoView нельзя: он двигает всю страницу,
+      // а во встроенном туре на телефоне — ещё и сайт снаружи (тур уезжал, оставался пустой блок).
       var cur = $('.scene-card[aria-current="true"]', panel);
-      if (cur) cur.scrollIntoView({ block: 'nearest' });
+      var list = $('#sceneList');
+      if (cur && list) list.scrollTop = Math.max(0, cur.offsetTop - list.offsetTop - 12);
     }
     var focusEl = $('[data-close]', panel);
-    if (focusEl) setTimeout(function () { focusEl.focus({ preventScroll: true }); }, 50);
+    if (focusEl && !TOUCH) setTimeout(function () { safeFocus(focusEl); }, 50);
   }
 
   function closePanels(restoreFocus) {
@@ -395,7 +418,7 @@
     $('#scrim').hidden = true;
     $('#listBtn').setAttribute('aria-expanded', 'false');
     if (wasOpen && restoreFocus !== false && state.lastTrigger && document.contains(state.lastTrigger)) {
-      try { state.lastTrigger.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      if (!TOUCH) safeFocus(state.lastTrigger);
     }
   }
 
@@ -464,7 +487,7 @@
     state.started = true;
     $('#welcome').classList.add('is-hidden');
     $('#welcome').setAttribute('aria-hidden', 'true');
-    $('#pano').focus({ preventScroll: true });
+    if (!TOUCH) safeFocus($('#pano'));
     if (!EDIT && !EMBED) setTimeout(function () { toast(t('dragHint'), { duration: 3500 }); }, 700);
   }
 
